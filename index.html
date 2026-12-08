@@ -1,0 +1,468 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10120f">
+  <title>StudyFlow</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js" defer></script>
+</head>
+
+<body data-theme="dark">
+
+  <section id="authScreen" class="auth-screen">
+    
+      <div class="auth-panel">
+
+  <div class="brand-mark">
+    <span class="brand-book">
+      <span></span>
+      <span></span>
+    </span>
+  </div>
+
+  <p class="eyebrow">YOUR PERSONAL STUDY SPACE</p>
+
+  <h1>Make room<br>for <em>progress.</em></h1>
+
+  <p class="muted">
+    Organiza tus tareas, prepara tus exámenes y avanza a tu ritmo.
+  </p>
+
+  <button id="googleLoginBtn" class="primary-button google-button">
+    <span>G</span> Continuar con Google
+  </button>
+
+  <p id="authMessage" class="message" aria-live="polite"></p>
+
+  <small>Tu espacio de estudio, solo para ti.</small>
+
+</div>
+    <div class="auth-art">
+      <img src="images/study-desk.jpg" alt="Escritorio preparado para estudiar">
+      <div class="art-caption">A little progress<br>every day.</div>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#day">
+       <span class="brand-mark small">
+  <span class="brand-book">
+    <span></span>
+    <span></span>
+  </span>
+</span>
+        <span>studyflow</span>
+      </a>
+
+      <p class="nav-label">WORKSPACE</p>
+
+      <nav class="main-nav">
+        <button data-page="day" class="active"><span>◷</span> Mi día</button>
+        <button data-page="week"><span>▦</span> Calendario</button>
+        <button data-page="exams"><span>✳</span> Exámenes</button>
+        <button data-page="schedule"><span>⌁</span> Horario</button>
+        <button data-page="progress"><span>↗</span> Progreso</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-dot"></span>
+          <strong>Un paso cada vez.</strong>
+          <p>La constancia gana a la perfección.</p>
+        </div>
+
+        <div class="user-menu">
+          <button id="userAvatar" class="avatar" aria-label="Abrir menú de usuario">S</button>
+          <div class="user-meta">
+            <strong id="userName">Estudiante</strong>
+            <span>Mi cuenta</span>
+          </div>
+          <div class="user-dropdown">
+            <button id="logoutBtn">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow" id="headerDate"></span>
+          <div class="clock-line">
+            <span id="liveClock">--:--</span>
+            <span class="live-dot"></span>
+          </div>
+        </div>
+        <button id="themeToggle" class="icon-button theme-button" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
+      </header>
+
+      <p id="appMessage" class="message" aria-live="polite"></p>
+
+      <section id="page-day" class="page active">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">TU ESPACIO DE HOY</p>
+            <h1><span id="greeting">Hola</span>, vamos a por ello<span class="accent">.</span></h1>
+            <p class="muted">Pequeños avances que construyen grandes resultados.</p>
+          </div>
+          <button id="addActivityBtn" class="primary-button">＋ Nueva actividad</button>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">FOCUS ON WHAT MATTERS</span>
+            <h2>Hoy es un buen día<br>para <em>avanzar.</em></h2>
+            <p>Organiza tu tiempo, céntrate en lo importante y deja que StudyFlow te ayude con el resto.</p>
+            <div class="hero-meta"><span class="live-dot"></span> Tu progreso empieza aquí</div>
+          </div>
+
+          <div class="hero-photo">
+            <img src="images/study-desk.jpg" alt="Mesa de estudio">
+            <div class="photo-tag">STUDY MODE</div>
+            <div class="photo-progress">
+              <div class="progress-ring" id="dailyProgressRing">
+                <span id="dailyProgress">0%</span>
+              </div>
+              <div>
+                <strong>Progreso de hoy</strong>
+                <small id="taskCount">0 ACTIVITIES</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PLAN DEL DÍA</p>
+            <h2>Tu agenda</h2>
+          </div>
+          <span class="subtle-count" id="agendaCount">0 ACTIVITIES</span>
+        </div>
+        <div id="dailyAgenda" class="task-list"></div>
+
+        <div class="section-heading compact-heading">
+          <div>
+            <p class="eyebrow">A CONTINUACIÓN</p>
+            <h2>Próximos exámenes</h2>
+          </div>
+          <button class="text-button" data-page="exams">Ver todos →</button>
+        </div>
+        <div id="upcomingExams" class="upcoming-list"></div>
+      </section>
+
+      <section id="page-week" class="page" hidden>
+        <div class="page-intro">
+          <p class="eyebrow">VISIÓN GENERAL</p>
+          <h1>Tu calendario<span class="accent">.</span></h1>
+          <p class="muted">Todo lo que tienes en mente, en un solo lugar.</p>
+        </div>
+
+        <div class="calendar-panel">
+          <div class="calendar-toolbar">
+            <button id="prevMonth" class="calendar-nav" aria-label="Mes anterior">‹</button>
+            <div>
+              <h2 id="monthTitle">Mes</h2>
+              <span id="monthSubtitle">Vista mensual</span>
+            </div>
+            <button id="nextMonth" class="calendar-nav" aria-label="Mes siguiente">›</button>
+            <button id="todayMonth" class="secondary-button today-button">Hoy</button>
+          </div>
+
+          <div class="month-weekdays">
+            <span>Lun</span><span>Mar</span><span>Mié</span>
+            <span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+          </div>
+
+          <div id="weeklyCalendar" class="month-grid"></div>
+        </div>
+
+        <div class="calendar-legend">
+          <span><i class="legend-task"></i> Actividad</span>
+          <span><i class="legend-exam"></i> Examen</span>
+          <span><i class="legend-done"></i> Completada</span>
+        </div>
+
+        <div class="selected-day-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">DETALLE DEL DÍA</p>
+              <h2 id="selectedDayTitle">Selecciona un día</h2>
+            </div>
+            <button id="addScheduleActivityBtn" class="secondary-button">＋ Añadir actividad</button>
+          </div>
+
+          <div id="selectedDayItems" class="task-list">
+            <p class="empty-state">Pulsa un día del calendario para ver lo que tienes programado.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-exams" class="page" hidden>
+        <div class="page-intro">
+          <p class="eyebrow">PREPÁRATE CON TIEMPO</p>
+          <h1>Tus exámenes<span class="accent">.</span></h1>
+          <p class="muted">Registra las fechas y calcula cuánto necesitas preparar cada uno.</p>
+        </div>
+
+        <div class="section-heading">
+          <div><h2>Próximos exámenes</h2></div>
+          <button id="addExamBtn" class="primary-button">＋ Añadir examen</button>
+        </div>
+
+        <div id="examList" class="exam-list"></div>
+
+        <div class="planner-panel">
+          <div>
+            <p class="eyebrow">SMART PLANNER</p>
+            <h2>Un plan que se adapta a ti.</h2>
+            <p class="muted">Usa tus exámenes y tus horas libres para proponerte sesiones de estudio.</p>
+          </div>
+          <button id="generatePlanBtn" class="primary-button">✦ Crear mi plan</button>
+          <div id="smartPlanResult" class="smart-plan-result">
+            <p class="empty-state">Añade tus exámenes y disponibilidad para generar un plan.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-schedule" class="page" hidden>
+        <div class="page-intro">
+          <p class="eyebrow">ORGANIZA TU TIEMPO</p>
+          <h1>Tu horario<span class="accent">.</span></h1>
+          <p class="muted">Indica cuándo sueles tener tiempo libre.</p>
+        </div>
+
+        <div class="settings-grid">
+          <form id="availabilityForm" class="form-panel">
+            <h2>Añadir disponibilidad</h2>
+            <label>Día
+              <select id="availabilityDay" required>
+                <option value="1">Lunes</option>
+                <option value="2">Martes</option>
+                <option value="3">Miércoles</option>
+                <option value="4">Jueves</option>
+                <option value="5">Viernes</option>
+                <option value="6">Sábado</option>
+                <option value="0">Domingo</option>
+              </select>
+            </label>
+
+            <div class="two-fields">
+              <label>Desde<input id="availabilityStart" type="time" required value="17:00"></label>
+              <label>Hasta<input id="availabilityEnd" type="time" required value="19:00"></label>
+            </div>
+
+            <button class="primary-button" type="submit">Guardar horario</button>
+          </form>
+
+          <div class="form-panel">
+            <h2>Mis horas libres</h2>
+            <div id="availabilityList" class="availability-list">
+              <p class="empty-state">Todavía no has añadido horarios.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="preferencesForm" class="form-panel preferences-panel">
+          <div>
+            <p class="eyebrow">PREFERENCIAS</p>
+            <h2>Tu ritmo de estudio</h2>
+          </div>
+
+          <div class="three-fields">
+            <label>Objetivo diario (min)
+              <input id="dailyGoal" type="number" min="15" max="600" value="90">
+            </label>
+            <label>Duración de sesión (min)
+              <input id="sessionLength" type="number" min="15" max="180" value="45">
+            </label>
+            <label>Descanso (min)
+              <input id="breakLength" type="number" min="0" max="60" value="10">
+            </label>
+          </div>
+
+          <button class="primary-button" type="submit">Guardar preferencias</button>
+        </form>
+      </section>
+
+      <section id="page-progress" class="page" hidden>
+        <div class="page-intro">
+          <p class="eyebrow">MIRA LO QUE HAS CONSEGUIDO</p>
+          <h1>Tu progreso<span class="accent">.</span></h1>
+          <p class="muted">Cada tarea terminada cuenta.</p>
+        </div>
+
+        <div id="statisticsContent" class="stats-grid"></div>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">TODAS TUS ACTIVIDADES</p>
+            <h2>Tu recorrido</h2>
+          </div>
+        </div>
+        <div id="activityList" class="task-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: ACTIVIDAD -->
+  <div id="activityModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">AÑADIR A TU AGENDA</p>
+          <h2>Nueva actividad</h2>
+        </div>
+        <button class="icon-button" data-close aria-label="Cerrar">×</button>
+      </div>
+
+      <form id="activityForm">
+        <label>Nombre de la actividad
+          <input id="activityName" type="text" placeholder="Ej. Estudiar matemáticas" required maxlength="100">
+        </label>
+
+        <label>Fecha
+          <div class="date-field">
+            <input id="activityDate" type="text" placeholder="Selecciona una fecha" readonly required>
+            <button type="button" class="calendar-toggle" data-calendar="activityCalendar" aria-label="Abrir calendario">▦</button>
+            <div id="activityCalendar" class="date-calendar" hidden></div>
+          </div>
+        </label>
+
+        <div class="two-fields">
+          <label>Hora de inicio<input id="activityStart" type="time" required value="17:00"></label>
+          <label>Hora de fin<input id="activityEnd" type="time" required value="18:00"></label>
+        </div>
+
+        <label>Tipo
+          <select id="activityType">
+            <option value="study">Estudio</option>
+            <option value="homework">Deberes</option>
+            <option value="personal">Personal</option>
+            <option value="other">Otro</option>
+          </select>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-close>Cancelar</button>
+          <button type="submit" class="primary-button">Guardar actividad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXAMEN -->
+  <div id="examModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">PLANIFICA CON ANTELACIÓN</p>
+          <h2>Nuevo examen</h2>
+        </div>
+        <button class="icon-button" data-close aria-label="Cerrar">×</button>
+      </div>
+
+      <form id="examForm">
+        <label>Asignatura
+          <input id="examSubject" type="text" placeholder="Ej. Matemáticas" required maxlength="80">
+        </label>
+
+        <label>Nombre del examen
+          <input id="examTitle" type="text" placeholder="Ej. Examen de ecuaciones" required maxlength="100">
+        </label>
+
+        <label>Fecha
+          <div class="date-field">
+            <input id="examDate" type="text" placeholder="Selecciona una fecha" readonly required>
+            <button type="button" class="calendar-toggle" data-calendar="examCalendar" aria-label="Abrir calendario">▦</button>
+            <div id="examCalendar" class="date-calendar" hidden></div>
+          </div>
+        </label>
+
+      <div class="two-fields">
+  <label>Dificultad del examen
+    <select id="examDifficulty" required>
+      <option value="1">1 · Muy fácil</option>
+      <option value="2">2 · Fácil</option>
+      <option value="3" selected>3 · Medio</option>
+      <option value="4">4 · Difícil</option>
+      <option value="5">5 · Muy difícil</option>
+    </select>
+  </label>
+
+  <label>¿Cuánto dominas la materia?
+    <select id="examKnowledge" required>
+      <option value="1">1 · No me la sé</option>
+      <option value="2">2 · Sé muy poco</option>
+      <option value="3" selected>3 · Nivel medio</option>
+      <option value="4">4 · La llevo bastante bien</option>
+      <option value="5">5 · La domino</option>
+    </select>
+  </label>
+</div>
+<label>¿Qué nota quieres conseguir?
+  <select id="examTargetGrade" required>
+    <option value="5">5 · Aprobar</option>
+    <option value="6">6 · Bien</option>
+    <option value="7">7 · Notable</option>
+    <option value="8" selected>8 · Notable alto</option>
+    <option value="9">9 · Sobresaliente</option>
+    <option value="10">10 · Matrícula</option>
+  </select>
+</label>
+
+        <label>Temas / notas
+          <textarea id="examTopics" rows="3" placeholder="Temas que entran, apuntes..."></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-close>Cancelar</button>
+          <button type="submit" class="primary-button">Guardar examen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+ 
+<!-- AYUDA FLOTANTE STUDYFLOW -->
+<div class="help-widget">
+  <button id="helpButton" class="help-button" aria-label="Abrir ayuda">
+    ?
+  </button>
+
+  <div id="helpPanel" class="help-panel hidden">
+    <button id="closeHelp" class="help-close" aria-label="Cerrar">×</button>
+
+    <span class="help-label">STUDYFLOW · AYUDA</span>
+    <h3>¿Cómo crear tu plan?</h3>
+
+    <ol>
+      <li>
+        <strong>Registra tus exámenes</strong>
+        <p>Añade las asignaturas, fechas y dificultad.</p>
+      </li>
+      <li>
+        <strong>Indica tu disponibilidad</strong>
+        <p>Selecciona los días y horas que puedes estudiar.</p>
+      </li>
+      <li>
+        <strong>Añade tus extraescolares</strong>
+        <p>Si tienes actividades, indica cuándo son.</p>
+      </li>
+      <li>
+        <strong>Genera tu plan</strong>
+        <p>StudyFlow organizará tus sesiones automáticamente.</p>
+      </li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>
